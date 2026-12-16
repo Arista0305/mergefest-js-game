@@ -66,6 +66,7 @@ export function generateDay(day, seed) {
     menu: rng.pick(MENUS),
     closesAt: diff.closesIn, // when the mess shuts; chai pushes it back
     closed: false,
+    soon: false, // true once the countdown has reached SOON
     start: 'lhc',
     lanes,
   };
