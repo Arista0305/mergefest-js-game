@@ -34,6 +34,7 @@ export function createRenderer(canvas) {
   let campusLevel, closed;
   const vehicles = new Map();
   let accent = null;
+  let keepOut = [];
   let drawDark = null;
   const still = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -277,11 +278,13 @@ export function createRenderer(canvas) {
 
     if (state.banner) {
       if (!accent) accent = getComputedStyle(canvas).getPropertyValue('--accent').trim() || '#6435c9';
-      drawBanner(ctx, W, state.banner, accent);
+      drawBanner(ctx, W, state.banner, accent, keepOut);
     }
   }
 
+
   return {
+    resize(next) { size = next; cam.level = null; },
     resize(next) {
       campusLevel = background = null;
       vehicles.clear();
@@ -290,5 +293,8 @@ export function createRenderer(canvas) {
       cam.level = null;
     },
     draw,
+    setKeepOut(rects) {
+      keepOut = rects;
+    },
   };
 }
