@@ -110,6 +110,12 @@ export default {
   'night.powercut': 'The power has gone.',
   'night.thomso': "It's Thomso night.",
   'night.fog': 'Fog has rolled in.',
+  'night.storm': "There's a thunderstorm.",
+  'joke.storm': [
+    'Your laundry is still on the roof.',
+    'The umbrella is safe and dry in your room.',
+    'The Wi-Fi went before the first drop.',
+  ],
 
   // Words that float up from the student.
   rush: 'Rush x{mult}!',
@@ -118,6 +124,14 @@ export default {
   chai: 'Chai! More time',
   chaiLate: 'Chai!',
   life: '+1 life',
+
+  // Daily challenge results and clipboard feedback.
+  dailyResult: 'Cross to the Mess · {date}\nDay {day} · {score} pts\n{meals}',
+  'meal.mess': '🍛 Mess',
+  'meal.canteen': '🍜 Canteen',
+  noCrossings: 'No completed crossings.',
+  copied: 'Copied',
+  copyFailed: 'Copy failed. Copy manually.',
 
   // Shown until the first move of a run. The board has the keys after a restart.
   'start.click': 'Click the board, or Tab to it and press an arrow key, to start running',

@@ -10,6 +10,7 @@ export const NIGHTS = [
   { id: 'powercut', odds: 1 },
   { id: 'thomso', odds: 1, from: 3 },
   { id: 'fog', odds: 1, later: true },
+  { id: 'storm', odds: 1, from: 4, later: true },
 ];
 
 export const EVENT_CHANCE = 0.3; // share of days, from day 2, that get an event

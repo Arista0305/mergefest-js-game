@@ -1,4 +1,4 @@
-import { COLS, ROWS, START, LIVES, HOP_TIME, HOLD_STEP, COUNTDOWN, SAFE_TIME, WIN_PAUSE, HURT_TIME, RUSH_GAP, BUMP_GAP, SNACKS, DINNER, SOON } from './config.js';
+import { COLS, ROWS, START, LIVES, HOP_TIME, HOLD_STEP, COUNTDOWN, SAFE_TIME, WIN_PAUSE, HURT_TIME, RUSH_GAP, BUMP_GAP, SNACKS, DINNER, SOON, STORM } from './config.js';
 import { generateDay, advanceLanes, hitAt, blockerAt, isPuddle, approachingTraffic } from './level.js';
 import { createRng } from '../engine/rng.js';
 import { CANTEEN } from '../data/menus.js';
@@ -23,7 +23,7 @@ import { CANTEEN } from '../data/menus.js';
 // text, sparkles); the rules only add them and age them.
 const FX_LIFE = { dust: 0.35, text: 1, sparkle: 0.6, bonk: 0.5, splash: 0.4, traffic: 0.45 };
 export function createGame({ seed = 1, day = 1, best = 0, onEvent = () => {} } = {}) {
-  const rng = createRng(seed ^ 0x5bd1e995);
+  let rng = createRng(seed ^ 0x5bd1e995);
   const state = {
     mode: 'ready',
     paused: false,
@@ -65,7 +65,9 @@ export function createGame({ seed = 1, day = 1, best = 0, onEvent = () => {} } =
     if (!announced) emitDay();
   }
 
-  function restart() {
+  function restart(dailySeed) {
+    // Replay the moving hazards from the same random stream too.
+    if (dailySeed !== undefined) rng = createRng(dailySeed ^ 0x5bd1e995);
     Object.assign(state, {
       mode: 'ready',
       paused: false,
@@ -73,7 +75,7 @@ export function createGame({ seed = 1, day = 1, best = 0, onEvent = () => {} } =
       day: 1,
       lives: LIVES,
       score: 0,
-      level: generateDay(1, rng.int(1, 2147483646)),
+      level: generateDay(1, dailySeed ?? rng.int(1, 2147483646)),
       player: newPlayer(),
       clock: 0,
       safe: 0,
@@ -351,6 +353,7 @@ export function createGame({ seed = 1, day = 1, best = 0, onEvent = () => {} } =
     // One toast for all the news: a second one would replace the first.
     const news = [];
     if (state.level.night) news.push({ id: `night.${state.level.night}` });
+    if (state.level.storm) news.push({ id: 'joke.storm', roll: state.level.storm.joke });
     if (sooner) news.push({ id: 'sooner', seconds: state.level.closesAt });
     if (news.length) emit('toast', news);
     state.player = newPlayer();
@@ -406,12 +409,24 @@ export function createGame({ seed = 1, day = 1, best = 0, onEvent = () => {} } =
     });
   }
 
+  // Runs on game time, so a pause holds the lightning and the thunder too.
+  function stepStorm(storm, dt) {
+    const before = storm.age;
+    storm.age += dt;
+    if (before < STORM.thunder && storm.age >= STORM.thunder) emit('thunder');
+    if (storm.age >= storm.gaps[0]) {
+      storm.age = 0;
+      storm.gaps.push(storm.gaps.shift());
+    }
+  }
+
   function step(dt) {
     if (state.paused) return;
     if (state.countdown > 0) return countDown(dt);
     advanceLanes(state.level.lanes, dt, rng, (_lane, row) => {
       if (Math.abs(row - state.player.row) <= 4) emit('wake');
     });
+    if (state.level.storm) stepStorm(state.level.storm, dt);
     for (const f of state.fx) f.age += dt;
     state.fx = state.fx.filter((f) => f.age < f.life);
     if (state.shake > 0) state.shake = Math.max(0, state.shake - dt);
