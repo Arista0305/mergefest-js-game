@@ -81,8 +81,13 @@ class CrossToTheMess extends HTMLElement {
         if (cue) synth.play(cue, data?.dir);
 
         if (type === 'start') {
-          view.hideToast();
+          view.hidePrompt();
           view.hideOverlay();
+        } else if (type === 'restart') {
+          view.hideOverlay();
+          view.hideToast();
+          const touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+          view.prompt(touch ? 'Swipe or tap to start running' : 'Press an arrow key to start running');
         } else if (type === 'arrive') {
           view.hideToast();
         } else if (type === 'toast') {
