@@ -110,6 +110,12 @@ export default {
   'night.powercut': 'The power has gone.',
   'night.thomso': "It's Thomso night.",
   'night.fog': 'Fog has rolled in.',
+  'night.storm': "There's a thunderstorm.",
+  'joke.storm': [
+    'Your laundry is still on the roof.',
+    'The umbrella is safe and dry in your room.',
+    'The Wi-Fi went before the first drop.',
+  ],
 
   // Words that float up from the student.
   rush: 'Rush x{mult}!',
