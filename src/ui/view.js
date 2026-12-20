@@ -1,5 +1,5 @@
 import { timeText } from '../game/game.js';
-import { SOON, LIVES} from '../game/config.js';
+import { SOON, LIVES } from '../game/config.js';
 import { t } from '../i18n/t.js';
 
 const CSS = `
@@ -54,7 +54,7 @@ const HTML = `
       <button class="chip mute" type="button" data-el="mute" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6H5L8 3V13L5 10H2Z"/><path class="wave" d="M11 6q2 2 0 4M13 4q4 4 0 8"/><path class="off" d="M11 6l3 4M14 6l-3 4"/></svg></button>
     </div>
     <div class="side">
-      <span class="chip"><span class="lives" data-el="lives" role="img"><i></i><i></i><i></i></span><b class="score" data-el="score" aria-label="Score">0</b></span>
+      <span class="chip"><span class="lives" data-el="lives" role="img">${'<i></i>'.repeat(LIVES)}</span><b class="score" data-el="score" aria-label="Score">0</b></span>
       <span class="chip closing" data-el="closing" role="timer">Mess closes in 15s</span>
     </div>
   </div>
@@ -110,11 +110,7 @@ export function createView(root) {
   let lastHud = '';
   let toastTimer = 0;
   let showing = ''; // the name of the toast's first message
-  const livesEl = $('lives');
-  if (livesEl) livesEl.innerHTML = '<i></i>'.repeat(LIVES);
-  const lifeDots = [...(livesEl?.children || [])];
-
-
+  
   return {
     ...el,
     result(text, announcer) {
@@ -153,10 +149,9 @@ export function createView(root) {
       closing.textContent = level.closed ? 'Mess closed: canteen' : `Mess closes in ${left}s`;
       closing.classList.toggle('soon', !level.closed && left <= SOON);
       closing.classList.toggle('shut', level.closed);
-
-      const shownLives = Math.max(0, Math.min(state.lives, LIVES));
-      lifeDots.forEach((dot, i) => dot.classList.toggle('on', i < shownLives));
-      livesEl?.setAttribute?.('aria-label', `${shownLives} ${shownLives === 1 ? 'life' : 'lives'} left`);
+      const lives = $('lives');
+      [...lives.children].forEach((dot, i) => dot.classList.toggle('on', i < state.lives));
+      lives.setAttribute('aria-label', `${state.lives} lives left`);
       $('score').textContent = state.score;
     },
 
